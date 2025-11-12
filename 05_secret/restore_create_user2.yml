@@ -1,0 +1,12 @@
+---
+- name: Restore create_user.yml/create_user2.yml
+  hosts: all
+  become: true             
+  vars_files:
+    - secret2.yml
+
+  tasks:
+    - name: 1) Secret 사용한 user1 사용자 제거
+      ansible.builtin.user:
+        name: "{{ username }}"
+        state: absent

@@ -1,0 +1,15 @@
+---
+- name: 0) Restore playbook.yml
+  hosts: all
+  tasks:
+    - name: 1) 패키지 삭제 - {{ packages }}
+      ansible.builtin.dnf:
+        name: "{{ package }}"
+        state: absent
+      vars:
+        packages:
+          - httpd
+          - mariadb-server
+          - php
+          - mutt
+

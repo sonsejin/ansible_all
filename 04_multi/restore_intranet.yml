@@ -1,0 +1,38 @@
+---
+- name: 웹 서버 초기화 (복구)
+  hosts: web1.example.com
+  tasks:
+    #################################################################
+    # 1) 방화벽 제거 - http
+    # 2) 서비스 중지 - httpd, firewalld
+    # 3) 파일 삭제 - /var/www/html/index.html
+    # 4) 패키지 삭제 - httpd, firewalld
+    #################################################################
+    - name: 1) 방화벽 제거 - http
+      ansible.posix.firewalld:
+        service: http
+        permanent: true
+        immediate: true
+        state: disabled
+      ignore_errors: true   # 혹시 모듈 미설치 시 에러 무시
+
+    - name: 2) 서비스 중지 - httpd, firewalld
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        state: stopped
+        enabled: false
+      loop:
+        - httpd
+        - firewalld
+
+    - name: 3) 파일 삭제 - /var/www/html/index.html
+      ansible.builtin.file:
+        path: /var/www/html/index.html
+        state: absent
+
+    - name: 4) 패키지 삭제 - httpd, firewalld
+      ansible.builtin.dnf:
+        name:
+          - httpd
+          - firewalld
+        state: absent

@@ -1,0 +1,19 @@
+---
+- name: Restore Configure Time - 시간 동기화 복원
+  hosts: datacenters
+  tasks:
+    - name: Timezone 복원
+      community.general.timezone:
+        name: Asia/Seoul
+      notify: restart chronyd
+
+    - name: NTP 서버 역할 복원
+      ansible.builtin.include_role:
+        name: rhel-system-roles.timesync
+
+  handlers:
+    - name: restart chronyd
+      ansible.builtin.systemd:
+        name: chronyd
+        state: restarted
+        enabled: true

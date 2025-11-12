@@ -1,0 +1,24 @@
+---
+- name: Restore use-vhost-role
+  hosts: all
+  gather_facts: true
+
+  vars:
+    fw_svcs:
+      - http
+      - https
+    svcs:
+      - httpd
+      - firewalld
+    files:
+      - /etc/httpd/conf.d/vhost.conf
+      - /var/www/vhosts
+    packages:
+      - httpd
+      - mod_ssl
+      - firewalld
+
+  tasks:
+    - name: 가상 호스트 설정 역할
+      ansible.builtin.include_role:
+        name: rollback-svc
